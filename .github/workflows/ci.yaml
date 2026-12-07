@@ -1,0 +1,55 @@
+name: CI Checks
+
+on: ["push", "pull_request"]
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install, Typecheck, Test, Lint, and Build Frontend
+        run: |
+          cd frontend
+          npm ci
+          npx tsc --noEmit
+          npm test
+          npm run lint
+          npm run build
+      - name: Upload Built Static Assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-static
+          path: kanban_planogram/static/
+
+  backend:
+    needs: frontend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+      - name: Download Built Static Assets
+        uses: actions/download-artifact@v4
+        with:
+          name: plugin-static
+          path: kanban_planogram/static/
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Dependencies
+        run: |
+          pip install -U pip pytest ruff build twine django djangorestframework
+          pip install -e .
+      - name: Lint with Ruff
+        run: ruff check kanban_planogram/
+      - name: Run Backend Tests
+        run: pytest kanban_planogram/tests/ -v
+      - name: Build & Validate Python Distribution
+        run: |
+          python -m build
+          twine check dist/*

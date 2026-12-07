@@ -1,0 +1,87 @@
+# Packaging configuration for inventree-kanban-planogram (InvenTree >= 1.0.0)
+
+[build-system]
+requires = ["setuptools>=61.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inventree-kanban-planogram"
+description = "Visual 2-Bin Kanban, 2D Supply Room Floorplan, and Wire-Rack Planogram Plugin for InvenTree"
+dynamic = ["version"]
+authors = [
+    { name = "Cody Staub", email = "codystaub@gmail.com" },
+]
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = [
+    "inventree",
+    "plugin",
+    "kanban",
+    "planogram",
+    "floorplan",
+    "warehouse",
+    "inventory",
+    "hospital",
+    "supply-chain",
+]
+requires-python = ">=3.9"
+dependencies = []
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: OS Independent",
+    "Framework :: Django",
+    "Framework :: InvenTree",
+    "Intended Audience :: Healthcare Industry",
+    "Intended Audience :: Manufacturing",
+    "Topic :: Office/Business",
+]
+
+[project.urls]
+Homepage = "https://github.com/frekimed/inventree-kanban-planogram"
+Repository = "https://github.com/frekimed/inventree-kanban-planogram"
+Documentation = "https://github.com/frekimed/inventree-kanban-planogram#readme"
+Issues = "https://github.com/frekimed/inventree-kanban-planogram/issues"
+Changelog = "https://github.com/frekimed/inventree-kanban-planogram/blob/main/CHANGELOG.md"
+
+[project.entry-points."inventree_plugins"]
+KanbanPlanogramPlugin = "kanban_planogram.core:KanbanPlanogramPlugin"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["kanban_planogram*"]
+exclude = ["kanban_planogram.tests*", "docker*", "frontend*", "community*"]
+
+[tool.setuptools.package-data]
+kanban_planogram = ["static/*.js", "static/assets/*.js", "static/.vite/manifest.json"]
+
+[tool.setuptools.exclude-package-data]
+kanban_planogram = ["static/*.map", "static/**/*.map", "tests/*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "kanban_planogram.PLUGIN_VERSION" }
+
+[tool.ruff]
+exclude = [
+    ".git",
+    "__pycache__",
+    "test.py",
+    "tests",
+    "venv",
+    "env",
+    ".venv",
+    ".env",
+]
+src = ["kanban_planogram"]
+
+[tool.ruff.lint]
+ignore = [
+    "I001",
+    "PIE790",
+    "RUF012",
+]

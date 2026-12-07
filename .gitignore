@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/test-results/
+frontend/playwright-report/
+kanban_planogram/static/
+
+# Local Docker dev data & secrets
+docker/inventree-data/
+!docker/inventree-data/plugins.txt
+docker/.env
+
+# OS / Editor
+.DS_Store
+*.swp
+.idea/
+.vscode/

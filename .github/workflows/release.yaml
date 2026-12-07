@@ -1,0 +1,79 @@
+name: Build & Publish to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/inventree-kanban-planogram
+    permissions:
+      id-token: write # Required for PyPI Trusted Publishing (OIDC)
+      contents: write # Attach built wheel/sdist to GitHub Release
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build & Test Frontend Bundle
+        run: |
+          cd frontend
+          npm ci
+          npx tsc --noEmit
+          npm test
+          npm run lint
+          npm run build
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test & Lint Backend
+        run: |
+          pip install -U pip pytest ruff build twine django djangorestframework
+          pip install -e .
+          ruff check kanban_planogram/
+          pytest kanban_planogram/tests/ -v
+
+      - name: Build Wheel & Source Distribution
+        run: |
+          rm -rf dist build
+          python -m build
+          twine check dist/*
+
+      - name: Verify Bundled Static Assets & Migrations in Wheel
+        run: |
+          python -c "
+          import glob, zipfile
+          whl = sorted(glob.glob('dist/*.whl'))[-1]
+          zf = zipfile.ZipFile(whl)
+          names = zf.namelist()
+          required = [
+              'kanban_planogram/core.py',
+              'kanban_planogram/models.py',
+              'kanban_planogram/migrations/0001_initial.py',
+              'kanban_planogram/static/Panel.js',
+              'kanban_planogram/static/Dashboard.js',
+              'kanban_planogram/static/Settings.js',
+              'kanban_planogram/static/.vite/manifest.json',
+          ]
+          missing = [r for r in required if r not in names]
+          maps = [n for n in names if n.endswith('.map')]
+          assert not missing, f'Missing files in wheel: {missing}'
+          assert not maps, f'Unexpected sourcemap files in wheel: {maps}'
+          print(f'Verified {whl} ({len(names)} files, 0 sourcemaps)')
+          "
+
+      - name: Publish Package to PyPI
+        if: github.event_name == 'release'
+        uses: pypa/gh-action-pypi-publish@release/v1
